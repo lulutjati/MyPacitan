@@ -205,11 +205,23 @@
     if (!revealObs) {
       revealObs = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
-          if (e.isIntersecting) { e.target.classList.add("visible"); revealObs.unobserve(e.target); }
+          if (e.isIntersecting) {
+            e.target.classList.add("visible");
+            /* delay dibersihkan setelah animasi selesai, biar hover tidak ikut tertunda */
+            setTimeout(() => { e.target.style.transitionDelay = "0ms"; }, 1200);
+            revealObs.unobserve(e.target);
+          }
         });
       }, { threshold: 0.12 });
     }
-    $$(".reveal", scope || document).forEach((el) => revealObs.observe(el));
+    $$(".reveal", scope || document).forEach((el) => {
+      /* efek stagger: card muncul berurutan sesuai urutannya di grid */
+      if (el.classList.contains("card") && el.parentElement) {
+        const idx = Array.from(el.parentElement.children).indexOf(el);
+        el.style.transitionDelay = Math.min(idx, 8) * 90 + "ms";
+      }
+      revealObs.observe(el);
+    });
   }
 
   /* ---------- LAIN-LAIN ---------- */
